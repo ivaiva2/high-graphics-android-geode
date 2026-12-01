@@ -1,6 +1,8 @@
 #include "sha1.hpp"
 #include "HighGraphics.hpp"
 
+#include <Geode/Geode.hpp>
+#include <Geode/modify/CCDirector.hpp>
 #include <asp/fs/fs.hpp>
 #include <fstream>
 #include <vector>
@@ -9,6 +11,26 @@
 #include <sstream>
 #include <cstdint>
 #include <cmath>
+
+using namespace geode::prelude;
+
+static bool g_hasHighTextures = false;
+
+class $modify(HighGraphicsDirectorHook, cocos2d::CCDirector) {
+    void setContentScaleFactor(float scaleFactor) {
+        if (g_hasHighTextures) {
+            scaleFactor = 4.0f;
+        }
+        CCDirector::setContentScaleFactor(scaleFactor);
+    }
+
+    void updateContentScaleFactor(TextureQuality quality) {
+        CCDirector::updateContentScaleFactor(quality);
+        if (g_hasHighTextures) {
+            this->setContentScaleFactor(4.0f);
+        }
+    }
+};
 
 HighGraphics* HighGraphics::get() {
     static HighGraphics instance;
@@ -64,14 +86,12 @@ std::string HighGraphics::getChecksum(geode::Function<void(int, int, bool)> prog
     int c = 0;
     int guesstimate = 1.386f * files.size() * std::log2(files.size());
 
-    // if only
     std::sort(files.begin(), files.end(), [&](const fs::Path& a, const fs::Path& b) {
         progressCallback(++c, guesstimate, false);
         auto ra = a.lexicallyRelative(path).value().string();
         auto rb = b.lexicallyRelative(path).value().string();
         return ra < rb;
     });
-
 
     int total = static_cast<int>(files.size());
     int processed = 0;
@@ -103,11 +123,11 @@ $on_mod(Loaded) {
 
     HighGraphics* manager = HighGraphics::get();
     manager->m_numFiles = manager->getNumFiles(path / version);
-    // manager->m_checksum = manager->getChecksum(path / version);
 
     if ((path / version).exists()) {
         log::debug("Loading high graphics textures");
-        // CCFileUtils::get()->addTexturePack({ "weebify.high-textures-new", { (path / version).string() } });
-        CCFileUtils::get()->addPriorityPath((path / version).string().c_str()); // fuck textureldr bro
+        g_hasHighTextures = true;
+        CCFileUtils::get()->addPriorityPath((path / version).string().c_str());
+        CCDirector::sharedDirector()->setContentScaleFactor(4.0f);
     }
-}
+}}
