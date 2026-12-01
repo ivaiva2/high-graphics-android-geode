@@ -15,20 +15,13 @@
 using namespace geode::prelude;
 
 static bool g_hasHighTextures = false;
+
 class $modify(HighGraphicsDirectorHook, cocos2d::CCDirector) {
     void setContentScaleFactor(float scaleFactor) {
         if (g_hasHighTextures) {
             scaleFactor = 4.0f;
         }
         CCDirector::setContentScaleFactor(scaleFactor);
-    }
-};
-
-    void updateContentScaleFactor(TextureQuality quality) {
-        CCDirector::updateContentScaleFactor(quality);
-        if (g_hasHighTextures) {
-            this->setContentScaleFactor(4.0f);
-        }
     }
 };
 
@@ -130,4 +123,4 @@ $on_mod(Loaded) {
         CCFileUtils::get()->addPriorityPath((path / version).string().c_str());
         CCDirector::sharedDirector()->setContentScaleFactor(4.0f);
     }
-}}
+}
