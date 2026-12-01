@@ -15,7 +15,6 @@
 using namespace geode::prelude;
 
 static bool g_hasHighTextures = false;
-
 class $modify(HighGraphicsDirectorHook, cocos2d::CCDirector) {
     void setContentScaleFactor(float scaleFactor) {
         if (g_hasHighTextures) {
@@ -23,6 +22,7 @@ class $modify(HighGraphicsDirectorHook, cocos2d::CCDirector) {
         }
         CCDirector::setContentScaleFactor(scaleFactor);
     }
+};
 
     void updateContentScaleFactor(TextureQuality quality) {
         CCDirector::updateContentScaleFactor(quality);
